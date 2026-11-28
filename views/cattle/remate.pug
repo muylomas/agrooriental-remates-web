@@ -31,6 +31,13 @@ block content
               .position-absolute.top-0.end-0.pe-2.pt-2(onclick="auctionInfo()")
                   i.mdi.mdi-information-outline.icon-md.text-warning
 
+        //- Promoción opcional del remate (columna auctions.promo, HTML).
+        //- Si está vacía o en NULL no se muestra nada.
+        if(auctionItem.promo)
+          .row.m-0
+            .col-12.px-2
+              .aoc-promo !{auctionItem.promo}
+
         #remate-lotes.row.portfolio-grid
           #filtros-remate.d-none
             card.border-0.d-flex.align-items-center.text-white.m-4.my-2

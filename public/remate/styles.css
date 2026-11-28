@@ -816,6 +816,39 @@ h5.aoc-piques-btn {
     flex: 0 0 auto;
 }
 
+/* ---- Promoción del remate (auctions.promo) ---- */
+
+.aoc-promo {
+    margin: 8px auto;
+    max-width: 900px;
+    padding: 14px 16px;
+    border: 1px solid #c9a24a;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(201, 162, 74, 0.18), rgba(201, 162, 74, 0.06));
+    color: #ffffff;
+    text-align: center;
+}
+
+.aoc-promo h3,
+.aoc-promo h4 {
+    color: #e6c271;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+
+.aoc-promo p {
+    margin-bottom: 4px;
+}
+
+.aoc-promo p:last-child {
+    margin-bottom: 0;
+}
+
+.aoc-promo small {
+    color: #d8d8d8;
+}
+
 /* ---- Carrusel de Destacados ---- */
 
 .aoc-carousel-wrap {
