@@ -821,7 +821,7 @@ h5.aoc-piques-btn {
 .aoc-promo {
     margin: 8px auto;
     max-width: 900px;
-    padding: 14px 16px;
+    padding: 14px 10px;
     border: 1px solid #c9a24a;
     border-radius: 10px;
     background: linear-gradient(180deg, rgba(201, 162, 74, 0.18), rgba(201, 162, 74, 0.06));
@@ -834,11 +834,23 @@ h5.aoc-piques-btn {
     color: #e6c271;
     font-weight: 700;
     text-transform: uppercase;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
+    /* Título en un solo renglón: escala con el ancho de pantalla */
+    white-space: nowrap;
+    letter-spacing: -0.02em;
+    font-size: clamp(14px, 4.3vw, 30px);
 }
 
 .aoc-promo p {
-    margin-bottom: 4px;
+    margin-bottom: 6px;
+    font-size: 17px;
+    line-height: 1.4;
+}
+
+@media (min-width: 768px) {
+    .aoc-promo p {
+        font-size: 19px;
+    }
 }
 
 .aoc-promo p:last-child {
