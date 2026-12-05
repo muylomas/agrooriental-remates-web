@@ -14,8 +14,8 @@
         a.btn.header-action-button(href='javascript:auctionInfo()')
           | Info. y Condiciones
         if(!auctionFinished)
-          a.btn.header-action-button(href='/remates/finalizados')
-            | Finalizados
+          a.btn.header-action-button.header-action-icon(href='/remates/finalizados', title='Remates finalizados', aria-label='Ver remates finalizados')
+            i.mdi.mdi-history
       //- Derecha: Mis Piques y el avatar del usuario.
       .d-flex.align-items-center
         button#only-active-auctions-bids.btn.border-0.p-0.me-3.d-none(onclick="showActiveAuctionBids()")
