@@ -1114,3 +1114,21 @@ h5.aoc-piques-btn {
         border: 1px solid rgba(255, 255, 255, .06);
     }
 }
+
+/* Aviso arriba de los lotes de un remate finalizado (views/cattle/remate.pug). */
+.aoc-finished-notice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    font-size: 1rem;
+    line-height: 1.35;
+}
+
+.aoc-finished-notice i {
+    font-size: 1.6rem;
+    color: #c9a227;
+}

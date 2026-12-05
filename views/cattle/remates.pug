@@ -1,7 +1,11 @@
 extends ./home-baseHTML.pug
 
-//- Home cuando hay más de un remate activo: un banner por remate con su botón
-//- para entrar. Cada remate se ve en /remate/:id (views/cattle/remate.pug).
+//- Lista de remates, un banner por remate con su botón para entrar. Cada
+//- remate se ve en /remate/:id (views/cattle/remate.pug).
+//-   finishedList = false: la home cuando no hay exactamente un remate abierto
+//-                         (próximos o con ofertas abiertas).
+//-   finishedList = true:  /remates/finalizados (activos ya cerrados e inactivos).
+//- Ver routes/cattle/home.js y routes/auctions/common.js.
 block content
   link(href=asset('/remate/styles.css'), rel='stylesheet', type='text/css')
   style.
@@ -69,6 +73,22 @@ block content
       box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
     }
     .remate-option-actions .btn i { font-size: 1.5rem; margin-right: 6px; }
+
+    .remates-empty { text-align: center; color: rgba(255, 255, 255, .8); font-size: 1.1rem; margin: 1rem 0 2rem; }
+    .remates-switch { text-align: center; margin-top: .5rem; }
+    .remates-switch a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      color: #ffffff;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background .15s ease;
+    }
+    .remates-switch a:hover, .remates-switch a:focus-visible { background: rgba(255, 255, 255, .12); }
+    .remates-switch a i { font-size: 1.3rem; }
     @media (min-width: 768px) {
       .remate-option-actions { flex: 0 0 auto; min-width: 380px; }
     }
@@ -76,7 +96,10 @@ block content
   .content-wrapper.bg-agrooriental.p-0.m-0
     .remates-choice.px-3.py-5
       .remates-title
-        h1 Remates activos
+        h1= finishedList ? 'Remates finalizados' : 'Remates activos'
+
+      if(!auctions.length)
+        p.remates-empty= finishedList ? 'Todavía no hay remates finalizados.' : 'No hay remates abiertos en este momento.'
 
       each auctionItem in auctions
         - const auctionUrl = '/remate/' + auctionItem.id
@@ -87,15 +110,27 @@ block content
           .d-md-flex.justify-content-between.align-items-center.p-3
             .text-white.mb-3.mb-md-0.me-md-3
               h4.m-0= auctionItem.name
-              if(auctionItem.lotsCount)
-                small #{auctionItem.lotsCount} #{auctionItem.lotsCount == 1 ? 'lote' : 'lotes'}
+              - const lotsText = auctionItem.lotsCount ? auctionItem.lotsCount + (auctionItem.lotsCount == 1 ? ' lote' : ' lotes') : ''
+              if(finishedList && auctionItem.auctionEndDate)
+                small Finalizó el #{auctionItem.auctionEndDate}#{lotsText ? ' · ' + lotsText : ''}
+              else if(lotsText)
+                small= lotsText
             .remate-option-actions
               if(auctionItem.catalog)
                 a.btn.btn-danger(href=auctionItem.catalog, target="_blank")
                   i.mdi.mdi-file-pdf
                   | Catálogo
-              a.btn.bid-action-button(href=auctionUrl)
-                | Ir al remate
+              a.btn.bid-action-button(href=auctionUrl)= finishedList ? 'Ver resultados' : 'Ir al remate'
+
+      .remates-switch
+        if(finishedList)
+          a(href='/')
+            i.mdi.mdi-arrow-left
+            | Remates activos
+        else
+          a(href='/remates/finalizados')
+            | Remates finalizados
+            i.mdi.mdi-arrow-right
 
     include remate-includes/footer.pug
 

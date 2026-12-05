@@ -3,11 +3,19 @@
     .d-flex.justify-content-between.align-items-center.flex-wrap.mt-3
       //- Izquierda: acciones del remate, con formato de botón.
       .d-flex.align-items-center.header-actions
-        if(multipleAuctions)
+        //- Flecha de volver: en un remate finalizado, a la lista de finalizados;
+        //- en uno abierto, a la home cuando ahí se elige entre varios remates.
+        if(auctionFinished)
+          a.btn.header-action-button.header-action-icon(href='/remates/finalizados', title='Remates finalizados', aria-label='Volver a remates finalizados')
+            i.mdi.mdi-arrow-left
+        else if(multipleAuctions)
           a.btn.header-action-button.header-action-icon(href='/', title='Inicio', aria-label='Volver al inicio')
             i.mdi.mdi-arrow-left
         a.btn.header-action-button(href='javascript:auctionInfo()')
           | Info. y Condiciones
+        if(!auctionFinished)
+          a.btn.header-action-button(href='/remates/finalizados')
+            | Finalizados
       //- Derecha: Mis Piques y el avatar del usuario.
       .d-flex.align-items-center
         button#only-active-auctions-bids.btn.border-0.p-0.me-3.d-none(onclick="showActiveAuctionBids()")

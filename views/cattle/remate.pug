@@ -21,7 +21,7 @@ block content
       each auctionItem in auctions
         include remate-includes/header.pug
 
-        if(liveAuctionOn)
+        if(liveAuctionOn && !auctionFinished)
           include remate-includes/live-auction.pug
         else
           .row.mb-2
@@ -30,6 +30,18 @@ block content
               img.desktop-only.w-50.mx-auto(title=auctionItem.name, src=auctionItem.bannerDesktop)
               .position-absolute.top-0.end-0.pe-2.pt-2(onclick="auctionInfo()")
                   i.mdi.mdi-information-outline.icon-md.text-warning
+
+        //- Remate finalizado (routes/auctions/common.js): se ven sus resultados.
+        if(auctionFinished)
+          .row.m-0
+            .col-12.px-3.pt-2
+              .aoc-finished-notice
+                i.mdi.mdi-flag-checkered
+                span
+                  b Remate finalizado
+                  if(auctionItem.auctionEndDate)
+                    |  el #{auctionItem.auctionEndDate}
+                  | . Estos son los resultados: cada lote con su mayor oferta.
 
         //- Promoción opcional del remate (columna auctions.promo, HTML).
         //- Si está vacía o en NULL no se muestra nada.

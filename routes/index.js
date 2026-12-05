@@ -50,4 +50,18 @@ router.get('/remate/:auctionId(\\d+)', function (req, res, next) {
     renderAuction(req, res, parseInt(req.params.auctionId, 10));
 });
 
+// Remates finalizados: los activos que ya cerraron y los inactivos.
+router.get('/remates/finalizados', function (req, res, next) {
+    common_auth.basic(req.sessionID, function (reply) {
+        homeFeed.getFinishedViewParams(
+            reply.user,
+            function (viewURLDir, indexParams) {
+                indexParams.userPendingApproval = !!(reply.user.id && reply.user.invitation != 1);
+                indexParams.pendingApprovalNotice = false;
+                common_gral.renderSavingSession(req, res, viewURLDir, indexParams);
+            }
+        );
+    });
+});
+
 module.exports = router;

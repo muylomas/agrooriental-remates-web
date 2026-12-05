@@ -30,6 +30,8 @@ const public_urls = [
   // precios, catálogo. Ofertar y ver los piques piden login desde
   // la página (loginSwal en /remate/scripts.js).
   "/remate/",
+  // Lista de remates finalizados (cada uno se abre en /remate/:id).
+  "/remates/finalizados",
   // Actualización del carrusel de Destacados de esas páginas.
   "/api/cattle/lots/refresh"
 ];

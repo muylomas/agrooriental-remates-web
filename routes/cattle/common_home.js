@@ -37,7 +37,11 @@ function Common() { }
 // auctionId (opcional, va al final para no tocar a los demás llamadores): si
 // viene, solo trae los lotes de ese remate. Sin él trae los de todos los
 // remates activos, como antes.
-Common.prototype.getLots = function (userId, latLngArray, cattleTypes, cattleCaracteristics, cattleWintering, cattleSearchText, callback, auctionId) {
+// finished (opcional, junto con auctionId): resultados de un remate finalizado
+// (ver routes/auctions/common.js). No exige que el remate siga activo e incluye
+// los lotes que llegaron al precio de venta directa, que en un remate abierto
+// se sacan de la lista.
+Common.prototype.getLots = function (userId, latLngArray, cattleTypes, cattleCaracteristics, cattleWintering, cattleSearchText, callback, auctionId, finished) {
     let lotsIds = [];
     let lots = [];
 
@@ -125,6 +129,17 @@ Common.prototype.getLots = function (userId, latLngArray, cattleTypes, cattleCar
             if (auctionId) {
                 auctionQueryString = " AND cattle_complete.auctionId = ? ";
                 auctionQueryVals = [parseInt(auctionId, 10)];
+            }
+
+            let openAuctionQueryString = `
+                AND auctions.status = 1 AND
+                (
+                    auctions_bids.price IS NULL OR
+                    auctions_bids.price < cattle_complete.salePrice
+                )
+            `;
+            if (auctionId && finished) {
+                openAuctionQueryString = "";
             }
 
             let cattleSearchTextString = [];
@@ -269,12 +284,8 @@ Common.prototype.getLots = function (userId, latLngArray, cattleTypes, cattleCar
                     LEFT JOIN users_desks ON users_desks.id = users.deskId
                     WHERE 
                         (cattle_complete.customerId != ? || cattle_complete.customerId = 0) AND
-                        cattle_complete.statusId = 5 AND
-                        auctions.status = 1 AND
-                        (
-                            auctions_bids.price IS NULL OR
-                            auctions_bids.price < cattle_complete.salePrice 
-                        ) 
+                        cattle_complete.statusId = 5
+                        ` + openAuctionQueryString + `
                         ` + customerFarmsFilterString + `
                         ` + latLngQueryString + `
                         ` + cattleTypesQueryString + `

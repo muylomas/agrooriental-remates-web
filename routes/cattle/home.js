@@ -236,99 +236,126 @@ function getCustomerActiveBids(customerId, callback) {
 
 function Common() { }
 
-// auctionId: el remate a mostrar (ruta /remate/:auctionId). Sin él (la home):
-//   - 1 remate activo  -> se muestra ese remate, como siempre.
-//   - 2 o más          -> página para elegir a qué remate entrar.
-//   - ninguno          -> la página de remate vacía, como siempre.
+// Página de un remate (views/cattle/remate.pug) con sus lotes. Si el remate
+// finalizó, muestra sus resultados: todos los lotes con la mayor oferta, sin
+// poder ofertar (los lotes ya cerrados no aceptan ofertas).
+function renderAuctionPage(user, indexParams, auctions, callback) {
+    indexParams.auctions = auctions;
+    indexParams.auctionId = auctions.length ? auctions[0].id : 0;
+    indexParams.auctionFinished = !!(auctions.length && auctions[0].isFinished == 1);
+
+    common_cattle_home.getLots(
+        user.id,
+        [],
+        [],
+        [],
+        "",
+        "",
+        function (returnLots, returnLotsIds) {
+            indexParams.lotsIds = returnLotsIds;
+            indexParams.lots = returnLots;
+            indexParams.activeAuctionBids = [];
+            indexParams.cattleCaracteristics = common_cattle_home.cattleCaracteristics();
+
+            common_customers.getCustomerById(
+                user.id,
+                function (returnCustomer) {
+                    indexParams.customer = returnCustomer;
+                    getCustomerActiveBids(
+                        user.id,
+                        function (returnActiveAuctionBids) {
+                            indexParams.activeAuctionBids = returnActiveAuctionBids;
+                            breedsArray(
+                                indexParams.lotsIds,
+                                indexParams,
+                                function (returnIndexParamsBreeds) {
+                                    indexParams = returnIndexParamsBreeds;
+                                    ageArray(
+                                        indexParams.lotsIds,
+                                        indexParams,
+                                        function (returnIndexParamsAges) {
+                                            indexParams = returnIndexParamsAges;
+                                            cattleImages(
+                                                indexParams.lotsIds,
+                                                indexParams,
+                                                function (returnIndexParamsImages) {
+                                                    indexParams = returnIndexParamsImages;
+                                                    getCattleTypesAverages(
+                                                        function (replyCattleTypesAverages) {
+                                                            indexParams.cattleTypesAverages = replyCattleTypesAverages;
+                                                            callback(
+                                                                //'cattle/home-feed',
+                                                                'cattle/remate',
+                                                                indexParams,
+                                                                "render"
+                                                            );
+                                                        }
+                                                    );
+                                                }
+                                            );
+                                        }
+                                    );
+                                }
+                            );
+                        }
+                    );
+                }
+            );
+        },
+        indexParams.auctionId,
+        indexParams.auctionFinished
+    );
+}
+
+// auctionId: el remate a mostrar (ruta /remate/:auctionId), abierto o
+// finalizado. Sin él (la home), según los remates abiertos (próximos o con
+// ofertas abiertas, ver routes/auctions/common.js):
+//   - 1        -> se muestra ese remate, como siempre.
+//   - 2 o más  -> página para elegir a qué remate entrar.
+//   - ninguno  -> la misma página, con un aviso y el enlace a los finalizados.
 Common.prototype.getViewParams = function (user, auctionId, callback) {
     common_cattle.getViewParamsTemplate(
         user,
         function (returnIndexParams) {
             let indexParams = returnIndexParams;
 
-            common_auctions.activeAuctions(function (returnAcutions) {
-                // Con más de un remate activo la home es la página para elegir:
+            common_auctions.activeAuctions(function (openAuctions) {
+                // Con más de un remate abierto la home es la página para elegir:
                 // el remate muestra un enlace para volver a ella.
-                indexParams.multipleAuctions = returnAcutions.length > 1;
+                indexParams.multipleAuctions = openAuctions.length > 1;
 
                 if (auctionId) {
-                    const selectedAuctions = returnAcutions.filter(auction => auction.id == auctionId);
-                    if (!selectedAuctions.length) {
-                        // Remate inexistente o ya no activo: a la home.
-                        callback('/', {}, "redirect");
-                        return;
-                    }
-                    returnAcutions = selectedAuctions;
+                    common_auctions.auctionById(auctionId, function (auction) {
+                        if (!auction) {
+                            // Remate inexistente o sin lotes publicados: a la home.
+                            callback('/', {}, "redirect");
+                            return;
+                        }
+                        renderAuctionPage(user, indexParams, [auction], callback);
+                    });
                 }
-                else if (returnAcutions.length > 1) {
-                    indexParams.auctions = returnAcutions;
+                else if (openAuctions.length != 1) {
+                    indexParams.auctions = openAuctions;
+                    indexParams.finishedList = false;
                     callback('cattle/remates', indexParams, "render");
-                    return;
                 }
+                else {
+                    renderAuctionPage(user, indexParams, openAuctions, callback);
+                }
+            });
+        }
+    );
+};
 
-                indexParams.auctions = returnAcutions;
-                indexParams.auctionId = returnAcutions.length ? returnAcutions[0].id : 0;
-
-                common_cattle_home.getLots(
-                    user.id,
-                    [],
-                    [],
-                    [],
-                    "",
-                    "",
-                    function (returnLots, returnLotsIds) {
-                        indexParams.lotsIds = returnLotsIds;
-                        indexParams.lots = returnLots;
-                        indexParams.activeAuctionBids = [];
-                        indexParams.cattleCaracteristics = common_cattle_home.cattleCaracteristics();
-
-                        common_customers.getCustomerById(
-                            user.id,
-                            function (returnCustomer) {
-                                indexParams.customer = returnCustomer;
-                                getCustomerActiveBids(
-                                    user.id,
-                                    function (returnActiveAuctionBids) {
-                                        indexParams.activeAuctionBids = returnActiveAuctionBids;
-                                        breedsArray(
-                                            indexParams.lotsIds,
-                                            indexParams,
-                                            function (returnIndexParamsBreeds) {
-                                                indexParams = returnIndexParamsBreeds;
-                                                ageArray(
-                                                    indexParams.lotsIds,
-                                                    indexParams,
-                                                    function (returnIndexParamsAges) {
-                                                        indexParams = returnIndexParamsAges;
-                                                        cattleImages(
-                                                            indexParams.lotsIds,
-                                                            indexParams,
-                                                            function (returnIndexParamsImages) {
-                                                                indexParams = returnIndexParamsImages;
-                                                                getCattleTypesAverages(
-                                                                    function (replyCattleTypesAverages) {
-                                                                        indexParams.cattleTypesAverages = replyCattleTypesAverages;
-                                                                        callback(
-                                                                            //'cattle/home-feed',
-                                                                            'cattle/remate',
-                                                                            indexParams,
-                                                                            "render"
-                                                                        );
-                                                                    }
-                                                                );
-                                                            }
-                                                        );
-                                                    }
-                                                );
-                                            }
-                                        );
-                                    }
-                                );
-                            }
-                        );
-                    },
-                    indexParams.auctionId
-                );
+// /remates/finalizados: remates activos que ya cerraron e inactivos.
+Common.prototype.getFinishedViewParams = function (user, callback) {
+    common_cattle.getViewParamsTemplate(
+        user,
+        function (indexParams) {
+            common_auctions.finishedAuctions(function (finishedAuctions) {
+                indexParams.auctions = finishedAuctions;
+                indexParams.finishedList = true;
+                callback('cattle/remates', indexParams, "render");
             });
         }
     );
