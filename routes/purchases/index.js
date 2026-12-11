@@ -66,11 +66,14 @@ router.get('/:auctionId(\\d+)', function (req, res, next) {
         const sales = await purchases.getSales(null, buyers.map(function (b) { return b.id; }));
         const views = sales.map(purchases.saleView);
 
-        // "Usar los mismos datos para todos los lotes" viene marcado si hoy
-        // todos los lotes tienen los mismos datos.
-        const sameForAll = views.length > 1 && views.every(function (v) {
-            return purchases.FIELD_KEYS.every(function (k) { return v.data[k] === views[0].data[k]; });
-        });
+        // "Usar los mismos datos para todos los lotes" viene marcado solo si los
+        // lotes ya tienen datos y son iguales. Los datos son por lote (se puede
+        // comprar para firmas distintas): con los lotes vacíos viene sin marcar.
+        const sameForAll = views.length > 1 &&
+            purchases.FIELD_KEYS.some(function (k) { return String(views[0].data[k] || "").trim(); }) &&
+            views.every(function (v) {
+                return purchases.FIELD_KEYS.every(function (k) { return v.data[k] === views[0].data[k]; });
+            });
 
         common_gral.renderSavingSession(req, res, 'purchases/detail', {
             auctionId: auctionId,
