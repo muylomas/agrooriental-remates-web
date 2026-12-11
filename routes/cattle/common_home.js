@@ -260,6 +260,10 @@ Common.prototype.getLots = function (userId, latLngArray, cattleTypes, cattleCar
                         cattle_lots_equines.aru AS equineARU,
                         cattle_lots_equines.youtube AS equineYoutube,
                         cattle_lots_equines.description AS equineDescription,
+                        COALESCE(
+                            NULLIF(cattle_lots_equines.lotLabel, ''),
+                            cattle_complete.subId
+                        ) AS lotLabel,
                         IF(
                             cattle_complete.auctionStart < NOW() - INTERVAL 3 HOUR,
                             1,
@@ -294,7 +298,7 @@ Common.prototype.getLots = function (userId, latLngArray, cattleTypes, cattleCar
                         ` + cattleSearchTextQueryString + `
                         ` + auctionQueryString + `
                     GROUP BY cattle_complete.lotId
-                    ORDER BY cattle_complete.lotId ASC
+                    ORDER BY cattle_complete.auctionId ASC, cattle_complete.subId ASC, cattle_complete.lotId ASC
                 `,
                 [
                     userId,
