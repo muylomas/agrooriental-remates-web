@@ -1,6 +1,7 @@
 const connection = require('../connection_db');
 const common_auth = require('../common_auth');
 const common_customer = require('./common');
+const phone = require('../../helpers/phone');
 function Common() { }
 
 Common.prototype.getViewParams = function (sessionID, callback) {
@@ -93,10 +94,29 @@ Common.prototype.getViewParams = function (sessionID, callback) {
                             }
 
                             if (indexParams.customer.customerId) {
-                                callback(
-                                    'customers/profile',
-                                    indexParams,
-                                    "render"
+                                // "Mis compras en remate": solo si compró en algún remate
+                                // (por cuenta o por teléfono, igual que routes/purchases).
+                                const customerPhone = phone.customerPhone(indexParams.customer.phoneCountryCode, indexParams.customer.phoneNumber);
+                                connection.query(
+                                    `
+                                        SELECT COUNT(*) AS purchases
+                                        FROM auction_buyers
+                                        WHERE customerId = ? OR (? <> '' AND phoneNormalized = ?)
+                                    `,
+                                    [
+                                        indexParams.customer.customerId,
+                                        customerPhone,
+                                        customerPhone,
+                                    ],
+                                    function (err, purchasesResults) {
+                                        if (err) console.log(err);
+                                        indexParams.purchasesCount = !err && purchasesResults.length ? purchasesResults[0].purchases : 0;
+                                        callback(
+                                            'customers/profile',
+                                            indexParams,
+                                            "render"
+                                        );
+                                    }
                                 );
                             }
                             else {

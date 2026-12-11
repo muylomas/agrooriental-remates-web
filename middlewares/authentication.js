@@ -36,6 +36,29 @@ const public_urls = [
   "/api/cattle/lots/refresh"
 ];
 
+// Compras en remates (routes/purchases): piden sesión, pero también las usa un
+// cliente sin aprobar. El comprador llega por el link de WhatsApp y muchas
+// veces se registra en ese momento. Solo /usuario/compras y lo que cuelga de
+// ahí (el formulario de cada remate y su POST .../guardar).
+function isPurchasesUrl(url) {
+  return /^\/usuario\/compras(\/|\?|$)/.test(url);
+}
+
+// Adónde volver después de ingresar. Solo páginas: no los pedidos de la API
+// ni los POST/XHR (al volver se abren con GET y darían un error), para que un
+// pedido en segundo plano no pise la página que se quería abrir.
+function rememberRedirect(req) {
+  if (
+    req.method === "GET" && !req.xhr &&
+    req.originalUrl && !req.originalUrl.startsWith("/api/")
+  ) {
+    req.session.redirectTo = req.originalUrl;
+  }
+  else if (!req.session.redirectTo) {
+    req.session.redirectTo = "/";
+  }
+}
+
 function isPublicUrl(url) {
   if (url == "" || url == "/" || isLegalUrl(url)) return true;
   return public_urls.some(function (publicUrl) {
@@ -108,9 +131,10 @@ exports.authProcc = function (req, res, next) {
           else {
             if (results[0].invitation)
               next();
-            // Sin aprobar: navega lo público (y puede cerrar sesión); en lo demás
-            // se lo devuelve a la home con el aviso de cuenta pendiente.
-            else if (isPublicUrl(req.url) || req.url.startsWith('/logout'))
+            // Sin aprobar: navega lo público (y puede cerrar sesión) y carga
+            // los datos de sus compras; en lo demás se lo devuelve a la home
+            // con el aviso de cuenta pendiente.
+            else if (isPublicUrl(req.url) || req.url.startsWith('/logout') || isPurchasesUrl(req.url))
               next();
             else {
               req.session.pendingApprovalNotice = true;
@@ -122,12 +146,12 @@ exports.authProcc = function (req, res, next) {
           const exclude_urls_status = isPublicUrl(req.url);
 
           if (!exclude_urls_status) {
-            if (req.originalUrl && req.originalUrl !== undefined) {
-              req.session.redirectTo = req.originalUrl;
+            // El guardado de datos de compras es JSON: se responde 401 para que
+            // la página le pida volver a ingresar (public/purchases/scripts.js).
+            if (req.method !== "GET" && isPurchasesUrl(req.url)) {
+              return res.status(401).json({ ok: false, error: "Tu sesión venció. Recargá la página e ingresá de nuevo." });
             }
-            else
-              req.session.redirectTo = "/";
-
+            rememberRedirect(req);
             res.redirect('/ingresar');
           }
           else {

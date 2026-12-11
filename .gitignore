@@ -116,4 +116,5 @@ dist
 **/uploads/
 aws_credentials.ini
 meta_tapa_config.json
+backoffice_config.json
 public/.well-known/acme-challenge/

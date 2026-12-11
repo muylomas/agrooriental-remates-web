@@ -1,0 +1,37 @@
+extends ../baseAppHTML
+
+//- Mis compras en remate (routes/purchases): un renglón por remate.
+block content
+  link(href=asset('/purchases/styles.css'), rel='stylesheet', type='text/css')
+
+  .purchases-page
+    a.purchases-back(href='/')
+      i.mdi.mdi-arrow-left
+      |  Volver a los remates
+
+    h1.purchases-title Mis compras en remate
+
+    if loadError
+      .purchases-alert.purchases-alert-danger
+        | No pudimos cargar tus compras. Probá de nuevo en un rato.
+    else if !auctions.length
+      .purchases-card
+        p.mb-2 No encontramos compras a tu nombre.
+        if phoneDisplay
+          p.purchases-muted.mb-0
+            | Ingresaste con el celular #{phoneDisplay}. Si compraste con otro número, cerrá sesión e ingresá con ese.
+    else
+      each auction in auctions
+        a.purchases-card.purchases-auction(href='/usuario/compras/' + auction.auctionId)
+          .purchases-auction-head
+            h2.purchases-auction-name #{auction.auctionName}
+            i.mdi.mdi-chevron-right
+          p.purchases-muted.mb-2
+            | #{auction.lotsCount} #{auction.lotsCount == 1 ? 'lote' : 'lotes'}
+          .purchases-progress
+            .purchases-progress-bar(style='width:' + auction.progress.pct + '%', class=auction.progress.urgentOk ? 'is-ok' : '')
+          p.purchases-progress-text
+            if auction.progress.urgentOk
+              | Datos urgentes completos
+            else
+              | Datos urgentes: #{auction.progress.pct}% — completalos para que podamos despachar
