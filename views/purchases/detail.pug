@@ -22,6 +22,9 @@ mixin purchaseField(sale, field)
     else if field.key == 'rutCi'
       input.form-control(id=inputId, name=field.key, type='text', inputmode='numeric', maxlength=field.max, value=value)
       small.purchases-hint Solo números, sin puntos ni guiones.
+    else if field.key == 'codigoCriador'
+      input.form-control(id=inputId, name=field.key, type='text', maxlength=field.max, value=value, list='purchases-breeder-options')
+      small.purchases-hint Si no tenés, poné «Ninguno»; si no lo sabés, «No sabe».
     else
       input.form-control(id=inputId, name=field.key, type='text', maxlength=field.max, value=value)
     small.purchases-suggested
@@ -31,6 +34,9 @@ mixin purchaseField(sale, field)
 
 block content
   link(href=asset('/purchases/styles.css'), rel='stylesheet', type='text/css')
+  datalist#purchases-breeder-options
+    each option in (breederOptions || [])
+      option(value=option)
 
   .purchases-page
     a.purchases-back(href='/usuario/compras')

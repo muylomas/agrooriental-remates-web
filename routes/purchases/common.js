@@ -25,8 +25,14 @@ const FIELD_KEYS = FIELDS.map(function (f) { return f.key; });
 const URGENT_FIELDS = FIELDS.filter(function (f) { return f.urgent; });
 const LATER_FIELDS = FIELDS.filter(function (f) { return !f.urgent; });
 
-// "Pendiente" no completa el dato.
-const PAYMENT_METHODS = ["Contado - Transf", "Tarjeta - 18 cuotas", "12 Cuotas", "Pendiente"];
+// "Pendiente" y "A confirmar" no completan el dato (siguen los recordatorios):
+// "A confirmar" es para el cliente que todavía no decidió. Misma lista que el
+// backoffice (routes/auctions/buyers/common.js).
+const PAYMENT_METHODS = ["Contado - Transf", "Tarjeta - 18 cuotas", "12 Cuotas", "A confirmar", "Pendiente"];
+const PAYMENT_INCOMPLETE = ["Pendiente", "A confirmar"];
+
+// Respuestas al código de criador que completan el dato.
+const BREEDER_CODE_OPTIONS = ["Ninguno", "No sabe"];
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -73,7 +79,7 @@ async function transaction(fn) {
 function isFieldComplete(key, value) {
     const text = String(value == null ? "" : value).trim();
     if (!text) return false;
-    if (key === "formaPago" && text === "Pendiente") return false;
+    if (key === "formaPago" && PAYMENT_INCOMPLETE.indexOf(text) !== -1) return false;
     return true;
 }
 
@@ -295,6 +301,7 @@ module.exports = {
     URGENT_FIELDS,
     LATER_FIELDS,
     PAYMENT_METHODS,
+    BREEDER_CODE_OPTIONS,
     query,
     db,
     transaction,

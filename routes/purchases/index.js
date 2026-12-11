@@ -85,6 +85,7 @@ router.get('/:auctionId(\\d+)', function (req, res, next) {
             urgentFields: purchases.URGENT_FIELDS,
             laterFields: purchases.LATER_FIELDS,
             paymentMethods: purchases.PAYMENT_METHODS,
+            breederOptions: purchases.BREEDER_CODE_OPTIONS,
             phoneDisplay: customer.phoneDisplay,
         });
     })().catch(function (err) { handleError(res, err); });
