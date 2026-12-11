@@ -72,7 +72,7 @@ function getFeaturedLots(sourceLots) {
 };
 
 function buildFeaturedLotCard(lot) {
-    let cardHTML = stripEmptyEquineFields(lotCarouselTemplate, lot);
+    let cardHTML = applyLotHighlight(stripEmptyEquineFields(lotCarouselTemplate, lot), lot);
 
     for (let field in lot) {
         if (cardHTML.indexOf("__lot_" + field + "__") != -1) {

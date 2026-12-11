@@ -264,6 +264,7 @@ Common.prototype.getLots = function (userId, latLngArray, cattleTypes, cattleCar
                             NULLIF(cattle_lots_equines.lotLabel, ''),
                             cattle_complete.subId
                         ) AS lotLabel,
+                        cattle_lots_equines.highlight AS lotHighlight,
                         IF(
                             cattle_complete.auctionStart < NOW() - INTERVAL 3 HOUR,
                             1,

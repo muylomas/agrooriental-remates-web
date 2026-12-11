@@ -226,3 +226,21 @@ function stripEmptyEquineFields(html, lot) {
     }
     return html;
 }
+
+// Lote resaltado (columna cattle_lots_equines.highlight): si el lote trae un
+// texto (p. ej. "LOTE SORPRESA"), la tarjeta lleva la clase aoc-lot-highlight
+// (borde dorado con brillo suave, ver styles.css) y una cinta con ese texto
+// sobre la imagen. Sirve para lotTemplate y lotCarouselTemplate.
+function applyLotHighlight(html, lot) {
+    if (!lot.lotHighlight) {
+        return html;
+    }
+    const label = String(lot.lotHighlight)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    return html
+        .replace('class="card border-0 m-2"', 'class="card border-0 m-2 aoc-lot-highlight"')
+        .replace(
+            /(<div[^>]*class="cattle-media-container[^"]*"[^>]*>)/,
+            '$1<div class="aoc-lot-ribbon"><span class="aoc-lot-ribbon-star">✦</span>' + label + '</div>'
+        );
+}
