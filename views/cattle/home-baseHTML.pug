@@ -52,8 +52,14 @@ html.fsvs.no-hijack.home-page
     script.
       const socket = io();
       const socketGestion = io('gestion.agrooriental.uy', {
-        transports: ['websocket', 'xhr-polling']
+        transports: ['websocket', 'polling']
       });
-      
+      // Si la página vuelve desde el bfcache (botón Atrás, pestaña restaurada),
+      // Chrome cerró los sockets mientras estaba congelada y las pujas que
+      // llegaron en ese tiempo se perdieron: recargamos para mostrar el estado real.
+      window.addEventListener('pageshow', function (e) {
+        if (e.persisted) location.reload();
+      });
+
   body
     block content
