@@ -1,0 +1,4 @@
+{
+  "url": "https://gestion.agrooriental.uy/api/integraciones/remates-web/compra-actualizada",
+  "secret": "<el mismo valor que webSecret en meta_tapa_config.json del backoffice>"
+}

@@ -57,6 +57,7 @@ const web_legal = require('./routes/legal');
 
 // Controlled development
 const web_customers = require('./routes/customers');
+const web_purchases = require('./routes/purchases');
 const web_societies = require('./routes/societies');
 const web_farms = require('./routes/farms');
 const web_cattle = require('./routes/cattle');
@@ -232,6 +233,9 @@ app.use('/index', routes);
 app.use('/index.html', routes);
 app.use('/index.php', routes);
 
+// Compras en remates (datos del comprador). Antes que /usuario por claridad;
+// el router de /usuario solo tiene / y /perfil, así que no la tapa.
+app.use('/usuario/compras', web_purchases);
 app.use('/usuario', web_customers);
 
 app.use('/sociedades', web_societies);

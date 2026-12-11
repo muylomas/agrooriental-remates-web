@@ -146,7 +146,7 @@ router.post('/', function (req, res, next) {
                                             res.redirect('/ingresar');
                                         }
                                         else {
-                                            const redirectTo = req.session.redirectTo || '/';
+                                            const redirectTo = common_auth.safeRedirectPath(req.session.redirectTo);
                                             delete req.session.redirectTo;
                                             common_gral.redirectSavingSession(req, res, redirectTo);
                                         }

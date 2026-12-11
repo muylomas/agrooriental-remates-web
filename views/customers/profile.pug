@@ -34,6 +34,17 @@ block content
                     input.form-control.mb-2(type="text", name="name", placeholder="Nombres", value=customer.customerName)
                     input.form-control(type="text", name="surname", placeholder="Apellidos", value=customer.customerSurname)
 
+    if purchasesCount
+      .row.mb-4
+        .col-md-12
+          .card.border-0
+            .card-body.py-0
+              a.d-flex.justify-content-between.align-items-center.text-decoration-none(href="/usuario/compras")
+                span
+                  i.mdi.mdi-gavel.me-2
+                  | Mis compras en remate
+                i.mdi.mdi-chevron-right
+
     .row.mb-4
       .col-md-12
         .card.border-0

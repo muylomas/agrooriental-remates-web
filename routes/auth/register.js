@@ -29,14 +29,19 @@ function verifiedNewPhone(req) {
 }
 
 function loggedIn(req, res, pendingApproval) {
+    // Vuelve a la página que quería abrir antes de ingresar (por ejemplo el
+    // link del WhatsApp a /usuario/compras/<idRemate>); si no había, a la home.
+    const redirectTo = common_auth.safeRedirectPath(req.session.redirectTo);
     delete req.session.newPhone;
     delete req.session.redirectTo;
     // Sin aprobar: al llegar al sitio se le explica que todavía no puede
-    // ofertar (views/cattle/remate-includes/pending-approval.pug).
+    // ofertar (views/cattle/remate-includes/pending-approval.pug). Si vuelve a
+    // una página que todavía no puede ver, el middleware lo manda a la home
+    // con el mismo aviso.
     if (pendingApproval) {
         req.session.pendingApprovalNotice = true;
     }
-    common_gral.redirectSavingSession(req, res, "/");
+    common_gral.redirectSavingSession(req, res, redirectTo);
 }
 
 function cleanName(value) {

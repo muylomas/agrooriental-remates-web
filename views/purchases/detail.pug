@@ -1,0 +1,103 @@
+extends ../baseAppHTML
+
+//- Datos de la compra en un remate (routes/purchases). Un formulario por lote;
+//- con "Usar los mismos datos para todos los lotes" se ve solo el primero y
+//- public/purchases/scripts.js lo aplica a todos al guardar.
+
+mixin purchaseField(sale, field)
+  - var inputId = 'f-' + sale.id + '-' + field.key
+  - var value = sale.data[field.key] || ''
+  - var suggested = !!value && sale.sources[field.key] === 'sugerido'
+  .purchases-field(class=suggested ? 'is-suggested' : '', data-field=field.key)
+    label(for=inputId) #{field.label}
+    if field.key == 'formaPago'
+      select.form-control(id=inputId, name=field.key)
+        option(value='') Elegí una opción
+        if value && paymentMethods.indexOf(value) == -1
+          option(value=value, selected) #{value}
+        each method in paymentMethods
+          option(value=method, selected=(method == value)) #{method}
+    else if field.key == 'email'
+      input.form-control(id=inputId, name=field.key, type='email', inputmode='email', autocomplete='email', maxlength=field.max, value=value)
+    else if field.key == 'rutCi'
+      input.form-control(id=inputId, name=field.key, type='text', inputmode='numeric', maxlength=field.max, value=value)
+      small.purchases-hint Solo números, sin puntos ni guiones.
+    else
+      input.form-control(id=inputId, name=field.key, type='text', maxlength=field.max, value=value)
+    small.purchases-suggested
+      i.mdi.mdi-lightbulb-on-outline
+      |  Sugerido — revisá y confirmá
+    small.purchases-field-error
+
+block content
+  link(href=asset('/purchases/styles.css'), rel='stylesheet', type='text/css')
+
+  .purchases-page
+    a.purchases-back(href='/usuario/compras')
+      i.mdi.mdi-arrow-left
+      |  Mis compras
+
+    if !sales.length
+      h1.purchases-title Datos de tu compra
+      .purchases-card
+        p.mb-2 No encontramos compras tuyas en este remate.
+        if phoneDisplay
+          p.purchases-muted
+            | Ingresaste con el celular #{phoneDisplay}. Si compraste con otro número, cerrá sesión e ingresá con ese.
+        form(method='post', action='/logout')
+          button.btn.btn-light(type='submit') Cerrar sesión
+    else
+      h1.purchases-title Datos de tu compra
+      p.purchases-subtitle #{auctionName}
+
+      #urgent-banner.purchases-alert(class=progress.urgentOk ? 'purchases-alert-success' : 'purchases-alert-warning')
+        .urgent-pending
+          b Necesitamos estos datos a la brevedad.
+          |  Sin los datos urgentes no podemos despachar el animal.
+        .urgent-ok
+          b ¡Gracias!
+          |  Ya tenemos los datos urgentes. Si podés, completá también el mail y el código de criador.
+
+      .purchases-progress
+        #progress-bar.purchases-progress-bar(style='width:' + progress.pct + '%', class=progress.urgentOk ? 'is-ok' : '')
+      p#progress-text.purchases-progress-text
+        | #{progress.urgentDone} de #{progress.urgentTotal} datos urgentes completos
+
+      if sales.length > 1
+        label.purchases-same
+          input#same-for-all(type='checkbox', checked=sameForAll)
+          span Usar los mismos datos para todos los lotes
+
+      form#purchases-form(data-auction-id=auctionId, novalidate, class=(sales.length > 1 && sameForAll) ? 'is-same' : '')
+        each sale, index in sales
+          .purchases-card.purchases-lot(data-sale-id=sale.id, class=index == 0 ? 'is-first' : '')
+            h2.purchases-lot-title
+              span.lot-title-single
+                | Lote #{sale.lotLabel}
+                if sale.lotName
+                  |  — #{sale.lotName}
+                if sale.lotRp
+                  small.purchases-muted  (RP #{sale.lotRp})
+              if index == 0
+                span.lot-title-all #{allLotsTitle.charAt(0).toUpperCase() + allLotsTitle.slice(1)}
+
+            h3.purchases-block-title.is-urgent Urgente
+            each field in urgentFields
+              +purchaseField(sale, field)
+
+            h3.purchases-block-title En el correr de los días
+            each field in laterFields
+              +purchaseField(sale, field)
+
+        #purchases-message.purchases-alert.d-none
+
+        button#purchases-save.btn.btn-agrooriental.btn-block.purchases-save(type='submit')
+          span#purchases-saving.spinner-border.spinner-border-sm.mr-2.d-none(role='status', aria-hidden='true')
+          | Guardar mis datos
+
+      p.purchases-muted.purchases-help
+        | ¿Dudas? Escribinos por WhatsApp o llamanos al#{" "}
+        a(href='tel:+59898950792') +598 98 950 792
+        | .
+
+    script(src=asset('/purchases/scripts.js'))

@@ -1,0 +1,239 @@
+/* Mis compras en remate (views/purchases). Pensado primero para el celular. */
+
+.purchases-page {
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 16px 14px 40px;
+    color: #222;
+    font-size: 1rem;
+}
+
+.purchases-back {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: #4e7b44;
+    text-decoration: none;
+}
+
+.purchases-title {
+    font-size: 1.45rem;
+    font-weight: 700;
+    margin: 0 0 4px;
+}
+
+.purchases-subtitle {
+    color: #555;
+    margin: 0 0 14px;
+}
+
+.purchases-muted {
+    color: #6c757d;
+}
+
+.purchases-card {
+    display: block;
+    background: #fff;
+    border: 1px solid #e3e3e3;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 14px;
+    color: inherit;
+}
+
+a.purchases-card:hover {
+    text-decoration: none;
+    border-color: #4e7b44;
+}
+
+.purchases-auction-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.purchases-auction-name {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0 0 4px;
+}
+
+.purchases-alert {
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    line-height: 1.4;
+}
+
+.purchases-alert-warning {
+    background: #fff4d6;
+    border: 1px solid #f0c95a;
+}
+
+.purchases-alert-success {
+    background: #e6f2e3;
+    border: 1px solid #9cc790;
+}
+
+.purchases-alert-danger {
+    background: #fde8e8;
+    border: 1px solid #f1a5a5;
+}
+
+#urgent-banner .urgent-ok,
+#urgent-banner.purchases-alert-success .urgent-pending {
+    display: none;
+}
+
+#urgent-banner.purchases-alert-success .urgent-ok {
+    display: block;
+}
+
+.purchases-progress {
+    height: 8px;
+    background: #eee;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.purchases-progress-bar {
+    height: 100%;
+    background: #e0a800;
+    transition: width .3s;
+}
+
+.purchases-progress-bar.is-ok {
+    background: #4e7b44;
+}
+
+.purchases-progress-text {
+    font-size: .9rem;
+    color: #555;
+    margin: 6px 0 14px;
+}
+
+.purchases-same {
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+    margin: 0 0 14px;
+    cursor: pointer;
+}
+
+.purchases-same input {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+    margin: 0 10px 0 0;
+}
+
+.purchases-lot-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 0 0 12px;
+}
+
+.purchases-lot-title .lot-title-all {
+    display: none;
+}
+
+/* Mismos datos para todos: se ve solo el primer lote, con el título de todos. */
+#purchases-form.is-same .purchases-lot:not(.is-first) {
+    display: none;
+}
+
+#purchases-form.is-same .lot-title-single {
+    display: none;
+}
+
+#purchases-form.is-same .lot-title-all {
+    display: inline;
+}
+
+.purchases-block-title {
+    font-size: .95rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    color: #555;
+    margin: 18px 0 10px;
+    padding-top: 10px;
+    border-top: 1px solid #eee;
+}
+
+.purchases-block-title.is-urgent {
+    color: #b45309;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+.purchases-field {
+    margin-bottom: 12px;
+}
+
+.purchases-field label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+/* 16px evita que el iPhone haga zoom al tocar el campo. */
+.purchases-field .form-control {
+    font-size: 16px;
+    color: #222;
+    background: #fff;
+    min-height: 44px;
+}
+
+.purchases-hint {
+    display: block;
+    color: #6c757d;
+    margin-top: 3px;
+}
+
+.purchases-suggested {
+    display: none;
+    color: #8a6d00;
+    margin-top: 3px;
+}
+
+.purchases-field.is-suggested .form-control {
+    background: #fffbea;
+    border-color: #f0c95a;
+}
+
+.purchases-field.is-suggested .purchases-suggested {
+    display: block;
+}
+
+.purchases-field-error {
+    display: none;
+    color: #c0392b;
+    margin-top: 3px;
+}
+
+.purchases-field.has-error .form-control {
+    border-color: #c0392b;
+}
+
+.purchases-field.has-error .purchases-field-error {
+    display: block;
+}
+
+.purchases-save {
+    padding: 14px;
+    font-size: 1.05rem;
+    margin-bottom: 14px;
+}
+
+.purchases-help {
+    font-size: .9rem;
+    text-align: center;
+}
+
+.purchases-help a {
+    color: #4e7b44;
+    font-weight: 600;
+    white-space: nowrap;
+}

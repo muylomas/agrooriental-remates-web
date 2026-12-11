@@ -153,6 +153,25 @@ Common.prototype.startLogin = function (req, customer, canal, callback) {
     );
 };
 
+// Página a la que vuelve el cliente después de ingresar: la que quiso abrir
+// sin sesión (req.session.redirectTo, lo guarda middlewares/authentication.js),
+// por ejemplo /usuario/compras/<idRemate> desde el WhatsApp del comprador.
+// Solo rutas de este sitio ("/..." pero no "//..." ni "/\..." que el navegador
+// toma como otro dominio) y nunca de vuelta a las pantallas de ingreso.
+// Cualquier otra cosa va a la home.
+Common.prototype.safeRedirectPath = function (value) {
+    const url = typeof value === "string" ? value : "";
+    if (
+        url.charAt(0) !== "/" ||
+        url.charAt(1) === "/" || url.charAt(1) === "\\" ||
+        /[\x00-\x20\x7f\\]/.test(url) ||
+        /^\/(ingresar|login|registro|logout|reset-password|api)(\/|\?|$)/.test(url)
+    ) {
+        return "/";
+    }
+    return url;
+};
+
 Common.prototype.verifyPhoneAvailability = function (phoneNumber, callback) {
     let availability = true;
     connection.query(
