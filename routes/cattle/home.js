@@ -3,6 +3,7 @@ const common_cattle = require('./common');
 const common_cattle_home = require('./common_home');
 const common_customers = require('../customers/common');
 const common_auctions = require('../auctions/common');
+const liveAuction = require('../../helpers/live-auction');
 
 function breedsArray(lotsIds, indexParams, callback) {
     let __aux_lotsIds_query_string = Array(lotsIds.length).fill("?");
@@ -323,6 +324,12 @@ Common.prototype.getViewParams = function (user, auctionId, callback) {
                 // Con más de un remate abierto la home es la página para elegir:
                 // el remate muestra un enlace para volver a ella.
                 indexParams.multipleAuctions = openAuctions.length > 1;
+
+                // TEMPORAL (helpers/live-auction.js): con la transmisión activa la
+                // home muestra ese remate, aunque sus ofertas ya hayan cerrado.
+                if (!auctionId && liveAuction.isOn()) {
+                    auctionId = liveAuction.auctionId;
+                }
 
                 if (auctionId) {
                     common_auctions.auctionById(auctionId, function (auction) {

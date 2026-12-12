@@ -4,7 +4,12 @@
 // abiertas antes del deploy).
 //
 // Uruguay es UTC-3 fijo (sin horario de verano).
+//
+// La transmisión se muestra solo en el remate LIVE_AUCTION_ID, aunque sus
+// ofertas online ya hayan cerrado (el remate en vivo suele ser después). Mientras
+// está activa, la home (/) muestra ese remate.
 
+const LIVE_AUCTION_ID = 8;
 const LIVE_AUCTION_DATE = '2026-12-12';
 const LIVE_AUCTION_FROM_HOUR = 18;
 
@@ -21,4 +26,4 @@ function msUntilOn() {
     return new Date(LIVE_AUCTION_DATE + 'T' + fromHour + ':00:00-03:00').getTime() - Date.now();
 }
 
-module.exports = { isOn, msUntilOn };
+module.exports = { isOn, msUntilOn, auctionId: LIVE_AUCTION_ID };

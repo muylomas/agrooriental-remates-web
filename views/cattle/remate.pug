@@ -21,7 +21,7 @@ block content
       each auctionItem in auctions
         include remate-includes/header.pug
 
-        if(liveAuctionOn && !auctionFinished)
+        if(liveAuctionOn && auctionItem.id == liveAuction.auctionId)
           include remate-includes/live-auction.pug
         else
           .row.mb-2
