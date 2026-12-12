@@ -5,8 +5,8 @@
 //
 // Uruguay es UTC-3 fijo (sin horario de verano).
 
-const LIVE_AUCTION_DATE = '2026-09-29';
-const LIVE_AUCTION_FROM_HOUR = 17;
+const LIVE_AUCTION_DATE = '2026-12-12';
+const LIVE_AUCTION_FROM_HOUR = 18;
 
 function isOn() {
     const uruguayHour = (new Date().getUTCHours() - 3 + 24) % 24;
